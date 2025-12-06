@@ -1,0 +1,272 @@
+. Concept Explanation (Very Beginner Friendly)
+
+Spring Boot is built on Inversion of Control (IoC) and Dependency Injection (DI).
+
+This means:
+
+❌ We DO NOT create objects manually using:
+new MyService();
+
+✔ Spring creates objects (beans) and injects them automatically:
+@Autowired
+private MyService myService;
+
+
+This makes code:
+
+clean
+
+modular
+
+testable
+
+reusable
+
+and professional
+
+💡 What is a Bean?
+
+A Bean is just an object created and managed by Spring.
+
+Spring creates beans when you annotate classes with:
+
+Annotation	Meaning
+@Component	General-purpose Spring bean
+@Service	Bean containing business logic
+@Repository	Bean for database operations
+@Controller	MVC controller
+@RestController	REST API controller
+🧠 Why DI (Dependency Injection)?
+
+Without DI (old style):
+
+UserService service = new UserService();
+
+
+Problems:
+
+Hard to test
+
+Tight coupling
+
+Manual object creation
+
+Repeated code
+
+With DI:
+
+@Service
+public class UserService {}
+
+@RestController
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {   // injected by Spring
+        this.userService = userService;
+    }
+}
+
+
+Spring Boot automatically provides the object → no need for new keyword.
+
+❤️ Constructor Injection (BEST PRACTICE)
+private final UserService userService;
+
+public UserController(UserService userService) {
+    this.userService = userService;
+}
+
+
+Advantages:
+
+✔ Null-safe
+✔ Testable
+✔ No need for @Autowired (optional)
+✔ Recommended by Spring team
+
+🔧 2. All Important Spring Annotations Today
+✔ @Component
+
+Generic bean
+Example: Utilities
+
+✔ @Service
+
+Business logic class
+Example: Email sending service, Calculator logic
+
+✔ @Repository
+
+Database layer
+Example: JPA Repositories, CRUD operations
+
+✔ @RestController
+
+REST API endpoint class
+
+✔ @Autowired
+
+Used to inject beans
+(Not needed when using constructor injection)
+
+💻 3. Practical (IntelliJ Step-by-Step)
+
+Let’s build an example:
+
+🎯 Your goal:
+Create a service → Inject into controller → Use endpoint to return output.
+
+STEP 1: Create project (if using new project)
+
+Group:
+
+com.ajay
+
+
+Artifact:
+
+day3-di
+
+
+Dependency:
+✔ Spring Web
+
+STEP 2: Create service package
+
+Right-click java/com.ajay.day3di → New → Package → service
+
+STEP 3: Create service class
+
+Create file:
+
+GreetingService.java
+
+Paste:
+
+package com.ajay.day3di.service;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class GreetingService {
+
+    public String getGreeting() {
+        return "Hello from GreetingService!";
+    }
+}
+
+Explanation:
+
+@Service → tells Spring to create a bean
+
+getGreeting() → business logic method
+
+STEP 4: Create controller package
+
+→ New → Package → controller
+
+Create:
+
+GreetingController.java
+
+Paste:
+
+package com.ajay.day3di.controller;
+
+import com.ajay.day3di.service.GreetingService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class GreetingController {
+
+    private final GreetingService greetingService;
+
+    // Constructor Injection
+    public GreetingController(GreetingService greetingService) {
+        this.greetingService = greetingService;
+    }
+
+    @GetMapping("/greet")
+    public String greet() {
+        return greetingService.getGreeting();
+    }
+}
+
+🧩 4. Code Explanation
+✔ @Service
+
+Creates a Spring-managed bean of GreetingService.
+
+✔ Injecting Service into Controller
+private final GreetingService greetingService;
+
+public GreetingController(GreetingService greetingService) {
+    this.greetingService = greetingService;
+}
+
+
+Spring Boot sees:
+
+GreetingController needs a GreetingService
+
+It checks if a bean of GreetingService exists
+
+Finds it because of @Service
+
+Automatically injects it
+
+NO new GreetingService() required!
+
+✔ /greet Endpoint
+@GetMapping("/greet")
+public String greet() {
+    return greetingService.getGreeting();
+}
+
+
+Output when you open:
+
+👉 http://localhost:8080/greet
+
+Hello from GreetingService!
+
+📝 5. Mini Assignment (Important)
+
+Create:
+
+✔ A CalculatorService (with @Service)
+
+Methods:
+
+add(a, b)
+subtract(a, b)
+multiply(a, b)
+divide(a, b)
+
+✔ A CalculatorController
+
+Endpoints:
+
+Endpoint	Action
+/add?a=5&b=3	Returns 8
+/sub?a=10&b=4	Returns 6
+/mul?a=3&b=4	Returns 12
+/div?a=10&b=2	Returns 5
+
+Use constructor injection.
+
+🧠 6. Expected Outcome
+
+By the end of Day 3, you understand:
+
+✔ What DI is
+✔ What Beans are
+✔ How Spring Boot manages objects
+✔ @Component, @Service, @Repository
+✔ Why constructor injection is best
+✔ How controller → service works
+
+This is the foundation of every Spring Boot backend application.
